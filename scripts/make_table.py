@@ -1,7 +1,7 @@
 """Build the core table "paper vs ours" from run summaries.
 
     python scripts/make_table.py --config configs/core.json
-    python scripts/make_table.py --config configs/core.json --clearml   # download summaries first
+    python scripts/make_table.py --config configs/core.json --clearml   # download summaries, logs and pip freeze first
 
 Writes results/<name>_table.md and results/<name>_runs.csv.
 Main numbers follow the authors' own test protocol (their printed mse/mae,
@@ -28,6 +28,10 @@ def fetch_from_clearml(tag, out):
         run_dir = out / summary['run_id']
         run_dir.mkdir(parents=True, exist_ok=True)
         (run_dir / 'summary.json').write_text(json.dumps(summary, indent=2))
+        # the log and pip freeze are committed next to the summary, Colab keeps nothing after the session
+        for name, filename in (('train_log', 'train.log'), ('environment', 'environment.txt')):
+            if name in task.artifacts:
+                (run_dir / filename).write_bytes(Path(task.artifacts[name].get_local_copy()).read_bytes())
         count += 1
     print('скачал из clearml: {}'.format(count))
 
@@ -84,9 +88,12 @@ def main():
     horizons = cfg['horizons']
 
     lines = ['# {}: статья против нас'.format(cfg['name']), '',
-             'Протокол авторов (их собственный тест). Среднее ± стандартное отклонение по сидам.', '',
-             '| Модель | T | Сидов | Наша MSE | MSE в статье | Разница | Наша MAE | MAE в статье | Разница | Порог | Воспроизвелось |',
-             '| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |']
+             'Протокол авторов (их собственный тест). Среднее ± стандартное отклонение по сидам.',
+             'Число считается воспроизведённым, если отклонение от статьи не больше порога ({}) или '
+             '2 стандартных отклонений, если это больше. Порог проверяем отдельно для MSE и для MAE.'.format(
+                 ', '.join('{} {:.0%}'.format(m, cfg['thresholds'][m]) for m in cfg['models'])), '',
+             '| Модель | T | Сидов | Наша MSE | MSE в статье | Разница | Порог MSE | Наша MAE | MAE в статье | Разница | Порог MAE | Воспроизвелось |',
+             '| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |']
     rows = []
     for model in models:
         for h in horizons:
@@ -95,42 +102,73 @@ def main():
             paper = cfg['paper'][model][str(h)]
             thr = cfg['thresholds'][model]
             if mse is None:
-                lines.append('| {} | {} | 0 | - | {:.3f} | - | - | {:.3f} | - | - | нет данных |'.format(model, h, paper[0], paper[1]))
+                lines.append('| {} | {} | 0 | - | {:.3f} | - | - | - | {:.3f} | - | - | нет данных |'.format(
+                    model, h, paper[0], paper[1]))
                 continue
             d_mse = (mse - paper[0]) / paper[0]
             d_mae = (mae - paper[1]) / paper[1]
-            limit = max(thr, 2 * mse_sd / paper[0])
-            ok = abs(d_mse) <= limit
-            lines.append('| {} | {} | {} | {} | {:.3f} | {:+.1%} | {} | {:.3f} | {:+.1%} | {:.1%} | {} |'.format(
-                model, h, n, fmt(mse, mse_sd), paper[0], d_mse, fmt(mae, mae_sd), paper[1], d_mae, limit,
-                'да' if ok else 'нет'))
+            limit_mse = max(thr, 2 * mse_sd / paper[0])
+            limit_mae = max(thr, 2 * mae_sd / paper[1])
+            ok_mse = abs(d_mse) <= limit_mse
+            ok_mae = abs(d_mae) <= limit_mae
+            if ok_mse and ok_mae:
+                verdict = 'да'
+            elif ok_mse:
+                verdict = 'только MSE'
+            elif ok_mae:
+                verdict = 'только MAE'
+            else:
+                verdict = 'нет'
+            lines.append('| {} | {} | {} | {} | {:.3f} | {:+.1%} | {:.1%} | {} | {:.3f} | {:+.1%} | {:.1%} | {} |'.format(
+                model, h, n, fmt(mse, mse_sd), paper[0], d_mse, limit_mse,
+                fmt(mae, mae_sd), paper[1], d_mae, limit_mae, verdict))
             rows.append({'model': model, 'pred_len': h, 'seeds': n, 'mse_mean': mse, 'mse_std': mse_sd,
                          'mae_mean': mae, 'mae_std': mae_sd, 'paper_mse': paper[0], 'paper_mae': paper[1],
-                         'mse_diff': d_mse, 'mae_diff': d_mae, 'limit': limit, 'reproduced': ok})
+                         'mse_diff': d_mse, 'mae_diff': d_mae, 'limit_mse': limit_mse, 'limit_mae': limit_mae,
+                         'reproduced_mse': ok_mse, 'reproduced_mae': ok_mae})
 
+    others = [m for m in models if m != 'DLinear']
     lines += ['', '## Гипотеза: DLinear лучше трансформеров', '',
-              'Победа считается, если средняя MSE DLinear ниже и разница больше суммы стандартных отклонений.', '']
+              'Победа на горизонте: средняя MSE DLinear ниже и разница больше суммы стандартных отклонений. '
+              'Гипотеза подтверждается, если DLinear побеждает {} хотя бы на 3 горизонтах из 4.'.format(
+                  ' и '.join(others)), '']
     for key, title in (('authors_mse', 'протокол авторов'), ('full_mse', 'все тестовые окна')):
         lines.append('**{}**'.format(title))
         lines.append('')
-        for other in [m for m in models if m != 'DLinear']:
+        beats_all = {h: True for h in horizons}
+        missing = False
+        for other in others:
             wins = []
+            count = 0
             for h in horizons:
                 d, d_sd, _ = cell(runs, 'DLinear', h, key)
                 o, o_sd, _ = cell(runs, other, h, key)
                 if d is None or o is None:
                     wins.append('{}: нет данных'.format(h))
+                    beats_all[h] = False
+                    missing = True
                     continue
                 if o - d > d_sd + o_sd:
                     verdict = 'DLinear'
+                    count += 1
                 elif d - o > d_sd + o_sd:
                     verdict = other
+                    beats_all[h] = False
                 else:
                     verdict = 'ничья'
+                    beats_all[h] = False
                 wins.append('{}: {} ({:.4f} против {:.4f})'.format(h, verdict, d, o))
-            count = sum(1 for w in wins if ': DLinear' in w)
             lines.append('- против {}: DLinear выиграл на {} из {} горизонтов. {}'.format(
                 other, count, len(horizons), '; '.join(wins)))
+        total = sum(beats_all.values())
+        if missing:
+            result = 'итог пока не считаем, не хватает прогонов'
+        elif total >= 3:
+            result = 'гипотеза подтвердилась'
+        else:
+            result = 'гипотеза не подтвердилась'
+        lines.append('- **Итог:** DLinear лучше всех трансформеров на {} из {} горизонтов, {}.'.format(
+            total, len(horizons), result))
         lines.append('')
 
     lines += ['## Время', '']
