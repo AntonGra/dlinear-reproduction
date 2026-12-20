@@ -1,0 +1,84 @@
+{
+  "name": "core",
+  "dataset": "ETTh1",
+  "horizons": [96, 192, 336, 720],
+  "seeds": [2021, 2022, 2023],
+  "models": {
+    "DLinear": {
+      "entry": "upstream/run_longExp.py",
+      "seq_len": 336,
+      "source": "upstream/scripts/EXP-LongForecasting/Linear/etth1.sh",
+      "args": {
+        "is_training": 1,
+        "data_path": "ETTh1.csv",
+        "model_id": "ETTh1_336_{pred_len}",
+        "model": "DLinear",
+        "data": "ETTh1",
+        "features": "M",
+        "seq_len": 336,
+        "pred_len": "{pred_len}",
+        "enc_in": 7,
+        "des": "Exp",
+        "itr": 1,
+        "batch_size": 32,
+        "learning_rate": 0.005
+      }
+    },
+    "FEDformer": {
+      "entry": "upstream/FEDformer/run.py",
+      "seq_len": 96,
+      "source": "upstream/FEDformer/scripts/LongForecasting.sh, block ETTh1, --features M instead of S",
+      "args": {
+        "is_training": 1,
+        "data_path": "ETTh1.csv",
+        "task_id": "ETTh1",
+        "model": "FEDformer",
+        "data": "ETTh1",
+        "features": "M",
+        "seq_len": 96,
+        "label_len": 48,
+        "pred_len": "{pred_len}",
+        "e_layers": 2,
+        "d_layers": 1,
+        "factor": 3,
+        "enc_in": 7,
+        "dec_in": 7,
+        "c_out": 7,
+        "des": "Exp",
+        "d_model": 512,
+        "itr": 1
+      }
+    },
+    "Autoformer": {
+      "entry": "upstream/run_longExp.py",
+      "seq_len": 96,
+      "source": "upstream/scripts/EXP-LongForecasting/Formers_Long.sh, block ETTh1",
+      "args": {
+        "is_training": 1,
+        "data_path": "ETTh1.csv",
+        "model_id": "ETTh1_96_{pred_len}",
+        "model": "Autoformer",
+        "data": "ETTh1",
+        "features": "M",
+        "seq_len": 96,
+        "label_len": 48,
+        "pred_len": "{pred_len}",
+        "e_layers": 2,
+        "d_layers": 1,
+        "factor": 3,
+        "enc_in": 7,
+        "dec_in": 7,
+        "c_out": 7,
+        "des": "Exp",
+        "itr": 1
+      }
+    }
+  },
+  "paper": {
+    "DLinear": {"96": [0.375, 0.399], "192": [0.405, 0.416], "336": [0.439, 0.443], "720": [0.472, 0.490]},
+    "FEDformer": {"96": [0.376, 0.419], "192": [0.420, 0.448], "336": [0.459, 0.465], "720": [0.506, 0.507]},
+    "Autoformer": {"96": [0.449, 0.459], "192": [0.500, 0.482], "336": [0.521, 0.496], "720": [0.514, 0.512]}
+  },
+  "thresholds": {"DLinear": 0.05, "FEDformer": 0.10, "Autoformer": 0.10},
+  "drop_last_batches": [32, 128, 512]
+}
