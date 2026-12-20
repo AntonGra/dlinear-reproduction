@@ -1,0 +1,48 @@
+Args in experiment:
+Namespace(is_training=1, train_only=False, model_id='ETTh1_96_192', model='Autoformer', data='ETTh1', root_path='/content/dlinear-reproduction/data/', data_path='ETTh1.csv', features='M', target='OT', freq='h', checkpoints='./checkpoints/', seq_len=96, label_len=48, pred_len=192, individual=False, embed_type=0, enc_in=7, dec_in=7, c_out=7, d_model=512, n_heads=8, e_layers=2, d_layers=1, d_ff=2048, moving_avg=25, factor=3, distil=True, dropout=0.05, embed='timeF', activation='gelu', output_attention=False, do_predict=False, num_workers=10, itr=1, train_epochs=10, batch_size=32, patience=3, learning_rate=0.0001, des='Exp', loss='mse', lradj='type1', use_amp=False, use_gpu=True, gpu=0, use_multi_gpu=False, devices='0,1,2,3', test_flop=False)
+Use GPU: cuda:0
+>>>>>>>start training : ETTh1_96_192_Autoformer_ETTh1_ftM_sl96_ll48_pl192_dm512_nh8_el2_dl1_df2048_fc3_ebtimeF_dtTrue_Exp_0>>>>>>>>>>>>>>>>>>>>>>>>>>
+train 8353
+val 2689
+test 2689
+[W1220 16:56:09.221534209 CUDACachingAllocator.cpp:3934] memory allocation failed with OOM on device 0 while trying to allocate 8776581120 bytes (free: 4133289984, total: 15637086208).
+[W1220 16:56:09.224866405 CUDACachingAllocator.cpp:3934] memory allocation failed with OOM on device 0 while trying to allocate 8776581120 bytes (free: 4202496000, total: 15637086208).
+[W1220 16:56:09.245268426 CUDACachingAllocator.cpp:3934] memory allocation failed with OOM on device 0 while trying to allocate 8776581120 bytes (free: 4202496000, total: 15637086208).
+[W1220 16:56:09.245561486 CUDACachingAllocator.cpp:3934] memory allocation failed with OOM on device 0 while trying to allocate 8776581120 bytes (free: 4202496000, total: 15637086208).
+	iters: 100, epoch: 1 | loss: 0.4429865
+	speed: 0.2285s/iter; left time: 573.8062s
+	iters: 200, epoch: 1 | loss: 0.4012866
+	speed: 0.2117s/iter; left time: 510.5206s
+Epoch: 1 cost time: 56.08364939689636
+Epoch: 1, Steps: 261 | Train Loss: 0.4691131 Vali Loss: 1.1059644 Test Loss: 0.4684237
+Validation loss decreased (inf --> 1.105964).  Saving model ...
+Updating learning rate to 0.0001
+	iters: 100, epoch: 2 | loss: 0.3474130
+	speed: 0.5628s/iter; left time: 1266.3589s
+	iters: 200, epoch: 2 | loss: 0.4054488
+	speed: 0.2388s/iter; left time: 513.5240s
+Epoch: 2 cost time: 61.71504831314087
+Epoch: 2, Steps: 261 | Train Loss: 0.4130617 Vali Loss: 1.1341393 Test Loss: 0.4875026
+EarlyStopping counter: 1 out of 3
+Updating learning rate to 5e-05
+	iters: 100, epoch: 3 | loss: 0.3350472
+	speed: 0.6193s/iter; left time: 1231.7737s
+	iters: 200, epoch: 3 | loss: 0.3781167
+	speed: 0.2684s/iter; left time: 506.9780s
+Epoch: 3 cost time: 68.9670045375824
+Epoch: 3, Steps: 261 | Train Loss: 0.3854926 Vali Loss: 1.1237116 Test Loss: 0.5164474
+EarlyStopping counter: 2 out of 3
+Updating learning rate to 2.5e-05
+	iters: 100, epoch: 4 | loss: 0.3390027
+	speed: 0.6359s/iter; left time: 1098.7797s
+	iters: 200, epoch: 4 | loss: 0.3387696
+	speed: 0.2660s/iter; left time: 432.9752s
+Epoch: 4 cost time: 69.25488233566284
+Epoch: 4, Steps: 261 | Train Loss: 0.3600530 Vali Loss: 1.1731497 Test Loss: 0.5617740
+EarlyStopping counter: 3 out of 3
+Early stopping
+>>>>>>>testing : ETTh1_96_192_Autoformer_ETTh1_ftM_sl96_ll48_pl192_dm512_nh8_el2_dl1_df2048_fc3_ebtimeF_dtTrue_Exp_0<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
+test 2689
+mse:0.46797454357147217, mae:0.4671470820903778
+test 2689
+full test: mse 0.467975, mae 0.467147, windows 2689

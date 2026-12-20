@@ -1,0 +1,46 @@
+Args in experiment:
+Namespace(is_training=1, task_id='ETTh1', model='FEDformer', version='Fourier', mode_select='random', modes=64, L=3, base='legendre', cross_activation='tanh', data='ETTh1', root_path='/content/dlinear-reproduction/data/', data_path='ETTh1.csv', features='M', target='OT', freq='h', checkpoints='./checkpoints/', seq_len=96, label_len=48, pred_len=336, embed_type=0, enc_in=7, dec_in=7, c_out=7, d_model=512, n_heads=8, e_layers=2, d_layers=1, d_ff=2048, moving_avg=[24], factor=3, distil=True, dropout=0.05, embed='timeF', activation='gelu', output_attention=False, do_predict=False, num_workers=10, itr=1, train_epochs=10, batch_size=32, patience=3, learning_rate=0.0001, des='Exp', loss='mse', lradj='type1', use_amp=False, use_gpu=True, gpu=0, use_multi_gpu=False, devices='0,1')
+Use GPU: cuda:0
+fourier enhanced block used!
+modes=64, index=[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47]
+fourier enhanced block used!
+modes=64, index=[2, 4, 8, 13, 15, 16, 21, 22, 24, 30, 32, 33, 38, 40, 42, 43, 49, 50, 53, 56, 61, 62, 65, 68, 74, 75, 79, 80, 81, 82, 88, 92, 99, 102, 103, 109, 111, 112, 127, 130, 131, 132, 137, 140, 148, 150, 151, 152, 155, 156, 157, 160, 161, 163, 166, 169, 174, 175, 176, 177, 185, 186, 187, 190]
+ fourier enhanced cross attention used!
+modes_q=64, index_q=[2, 6, 9, 10, 13, 20, 23, 25, 33, 35, 41, 42, 45, 46, 56, 58, 60, 61, 62, 63, 65, 67, 69, 73, 74, 76, 78, 79, 84, 86, 89, 93, 101, 105, 107, 108, 113, 120, 121, 123, 125, 127, 128, 129, 132, 136, 138, 143, 144, 145, 146, 148, 151, 155, 162, 163, 165, 166, 169, 172, 173, 178, 188, 191]
+modes_kv=48, index_kv=[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47]
+enc_modes: 48, dec_modes: 64
+>>>>>>>start training : ETTh1_FEDformer_random_modes64_ETTh1_ftM_sl96_ll48_pl336_dm512_nh8_el2_dl1_df2048_fc3_ebtimeF_dtTrue_Exp_0>>>>>>>>>>>>>>>>>>>>>>>>>>
+train 8209
+val 2545
+test 2545
+Epoch: 1 cost time: 106.1220555305481
+Epoch: 1, Steps: 256 | Train Loss: 0.5262324 Vali Loss: 1.3106301 Test Loss: 0.4567818
+Validation loss decreased (inf --> 1.310630).  Saving model ...
+Updating learning rate to 0.0001
+Epoch: 2 cost time: 105.39008927345276
+Epoch: 2, Steps: 256 | Train Loss: 0.4828322 Vali Loss: 1.3147485 Test Loss: 0.4612586
+EarlyStopping counter: 1 out of 3
+Updating learning rate to 5e-05
+Epoch: 3 cost time: 105.43683195114136
+Epoch: 3, Steps: 256 | Train Loss: 0.4710032 Vali Loss: 1.3012223 Test Loss: 0.4526697
+Validation loss decreased (1.310630 --> 1.301222).  Saving model ...
+Updating learning rate to 2.5e-05
+Epoch: 4 cost time: 105.07379627227783
+Epoch: 4, Steps: 256 | Train Loss: 0.4660253 Vali Loss: 1.3027146 Test Loss: 0.4471025
+EarlyStopping counter: 1 out of 3
+Updating learning rate to 1.25e-05
+Epoch: 5 cost time: 105.32288551330566
+Epoch: 5, Steps: 256 | Train Loss: 0.4641577 Vali Loss: 1.3048897 Test Loss: 0.4447184
+EarlyStopping counter: 2 out of 3
+Updating learning rate to 6.25e-06
+Epoch: 6 cost time: 105.586101770401
+Epoch: 6, Steps: 256 | Train Loss: 0.4630265 Vali Loss: 1.3019336 Test Loss: 0.4482454
+EarlyStopping counter: 3 out of 3
+Early stopping
+>>>>>>>testing : ETTh1_FEDformer_random_modes64_ETTh1_ftM_sl96_ll48_pl336_dm512_nh8_el2_dl1_df2048_fc3_ebtimeF_dtTrue_Exp_0<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
+test 2545
+test shape: (79, 32, 336, 7) (79, 32, 336, 7)
+test shape: (2528, 336, 7) (2528, 336, 7)
+mse:0.45266973972320557, mae:0.4642944633960724
+test 2545
+full test: mse 0.454475, mae 0.465559, windows 2545
