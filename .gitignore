@@ -15,3 +15,8 @@ runs/pilot-01/*
 !runs/pilot-01/train.log
 !runs/pilot-01/environment.txt
 !runs/pilot-01/verification.json
+!runs/core/
+runs/core/*/*
+!runs/core/*/summary.json
+!runs/core/*/train.log
+!runs/core/*/environment.txt

@@ -68,6 +68,37 @@ learning rate 0.005, максимум 10 эпох, early stopping с patience 3.
 Веса, прогнозы и датасет создаются локально, поэтому `verify.py` нужно вызывать
 для своего запуска, а не для опубликованного `pilot-01`.
 
+## Ядро воспроизведения
+
+Сетка из [configs/core.json](configs/core.json): DLinear (окно 336), FEDformer и
+Autoformer (окно 96) на ETTh1, горизонты 96, 192, 336, 720, сиды 2021, 2022, 2023,
+всего 36 обучений. Настройки взяты из авторских скриптов, источник указан в конфиге.
+Считается в Google Colab на T4: Autoformer в авторском коде вызывает `.cuda()`
+напрямую и без GPU не запускается.
+
+```sh
+python scripts/acquire.py data
+python scripts/run_core.py --config configs/core.json             # все 36 прогонов
+python scripts/run_core.py --config configs/core.json --dry-run   # что уже готово
+python scripts/make_table.py --config configs/core.json           # таблица в results/
+```
+
+Ноутбук для Colab: [notebooks/core_colab.ipynb](notebooks/core_colab.ipynb).
+Готовые прогоны пропускаются, поэтому после обрыва сессии команду можно просто
+повторить. С ключами ClearML в окружении (`CLEARML_API_ACCESS_KEY`,
+`CLEARML_API_SECRET_KEY`) каждый прогон пишется в проект ClearML «D2 DLinear»,
+а `make_table.py --clearml` собирает таблицу оттуда.
+
+Авторский код не меняется. `scripts/launch.py` перед запуском возвращает `np.Inf`
+(нет в NumPy 2) и подменяет зашитый сид 2021 на нужный, а после обучения ещё раз
+прогоняет обученную модель по всему тесту без `drop_last` и сохраняет прогнозы.
+В `runs/core/<прогон>/summary.json` лежат метрики авторского теста, метрики по
+всем окнам, MSE по шагам горизонта, MSE при `drop_last` для батчей 32, 128, 512,
+эпохи, время и версии пакетов.
+
+Время на T4 (из `summary.json`): DLinear в среднем 38 секунд на прогон, FEDformer
+14.5 минуты, Autoformer 10 минут, всё ядро из 36 прогонов около 5 часов.
+
 ## Использование LLM
 
 Codex использовался для технической подготовки и проверки пробного запуска: настройки окружения, скриптов запуска и оформления результатов. Реализация модели взята из авторского репозитория без изменений.
