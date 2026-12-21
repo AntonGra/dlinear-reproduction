@@ -15,9 +15,9 @@
 С историей за месяц у FEDformer получилось 0,568, у DLinear 0,510.
 У DLinear ошибка изменилась меньше, чем у обоих трансформеров.
 
+[Отчёт](report/report.pdf) · [Результаты](RESULTS.md) ·
 [Условия проекта](https://github.com/xufana/dl-knad-course/blob/main/project.md) ·
-[Пререгистрация](PREREGISTRATION.md) · [Журнал решений](DECISIONS.md) ·
-[Пробный запуск](RESULTS.md)
+[Пререгистрация](PREREGISTRATION.md) · [Журнал решений](DECISIONS.md)
 
 ## Как собрать результаты без обучения
 
@@ -29,6 +29,7 @@ python -m pip install -r requirements-analysis.txt
 python scripts/make_table.py --config configs/core.json
 python scripts/check_core.py
 python extension/summarize.py
+python scripts/make_figures.py
 ```
 
 | Что проверяем | Скрипт | Результат |
@@ -38,6 +39,7 @@ python extension/summarize.py
 | Неполный батч при размере 32, 128 и 512 | `check_core.py` | [MSE и MAE по всем окнам и после отсечения](results/drop_last.csv) |
 | Ошибка по часам прогноза | `check_core.py` | [Сводка](results/steps.csv), [кривые по всем часам](results/mse_per_step.png) |
 | Одинаковая длина истории | `summarize.py` | [24 комбинации](extension/window_table.csv), [график](extension/figures/windows.png), [кривые обучения и проверки](extension/README.md) |
+| Рисунки 1 и 2 отчёта | `make_figures.py` | [Ошибка по часам](results/figures/per_step.pdf), [одинаковая история](results/figures/windows.pdf), то же в PNG |
 
 В проверках ядра берём данные из [сводок 36 запусков](runs/core).
 В `steps.csv` столбец `preceding_10` охватывает шаги от T−10 до T−1 включительно.
@@ -52,11 +54,18 @@ python extension/summarize.py
 ядра для горизонтов 96 и 720 часов. Итого 72 результата в сравнении окон
 и 90 разных запусков во всей работе. [Команды обучения и версии](extension/README.md)
 и [проверки на разных устройствах](extension/checks.md) приведены отдельно.
+Прогоны № 46–51 считались в Colab через
+[отдельный ноутбук](notebooks/extension_46_51_colab.ipynb).
 
 Ядро заняло около 5 часов на T4. Для расширения до начала работы оценивали
 время на одной T4 в 6–9 часов для трансформеров и ещё 20 минут для DLinear.
 Фактически 34 запуска заняли 4,67 часа на T4, 8 запусков на RTX 4050 заняли
 3,08 часа, а 12 на M4 Pro заняли 3,43 часа. Часть запусков шла параллельно.
+
+## Отчёт
+
+[report/report.pdf](report/report.pdf), исходник LaTeX лежит рядом. Собирается командой
+`tectonic report.tex` в папке `report/`, рисунки берёт из `results/figures/`.
 
 ## Установка для пробного запуска
 

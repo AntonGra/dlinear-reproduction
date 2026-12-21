@@ -1,0 +1,46 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage{fontspec}
+\usepackage{polyglossia}
+\setdefaultlanguage{russian}
+\setotherlanguage{english}
+\setmainfont{PT Serif}
+\setsansfont{PT Sans}
+\setmonofont{PT Mono}[Scale=0.92]
+\newfontfamily\cyrillicfont{PT Serif}
+\newfontfamily\cyrillicfontsf{PT Sans}
+\newfontfamily\cyrillicfonttt{PT Mono}[Scale=0.92]
+\usepackage{newunicodechar}
+\newunicodechar{σ}{\ensuremath{\sigma}}
+\newunicodechar{Δ}{\ensuremath{\Delta}}
+\newunicodechar{→}{\ensuremath{\to}}
+\usepackage[a4paper,margin=2.2cm]{geometry}
+\usepackage{float}
+\usepackage{graphicx,booktabs,longtable,xltabular,array,xcolor,fancyvrb}
+\usepackage{enumitem}
+\setlist{itemsep=3pt,topsep=4pt}
+\usepackage[font=small,labelfont=bf,labelsep=period]{caption}
+\usepackage{titlesec}
+\titleformat*{\section}{\sffamily\Large\bfseries}
+\titleformat*{\subsection}{\sffamily\large\bfseries}
+\titlespacing*{\section}{0pt}{18pt}{8pt}
+\usepackage[colorlinks=true,linkcolor=black,urlcolor={blue!60!black}]{hyperref}
+\usepackage{microtype}
+\setlength{\parindent}{0pt}
+\setlength{\emergencystretch}{3em}
+\setlength{\parskip}{6pt}
+\setlength{\LTpre}{6pt}\setlength{\LTpost}{6pt}
+\newenvironment{note}{\par\smallskip\noindent\begin{minipage}{\linewidth}\setlength{\parskip}{4pt}\leftskip=1em\color{black!80}}{\end{minipage}\par\smallskip}
+\graphicspath{{../results/}}
+\begin{document}
+\begin{center}
+{\sffamily\LARGE\bfseries D2. Are Transformers Effective for Time Series Forecasting?\par}
+\vspace{4pt}
+{\sffamily\large Воспроизведение статьи Zeng et al., AAAI 2023\par}
+\vspace{8pt}
+Горбенко Антон, Рыбалкин Максим\\
+Глубинное обучение 1, ФКН НИУ ВШЭ, декабрь 2026\\
+\small Репозиторий: \href{https://github.com/AntonGra/dlinear-reproduction}{github.com/AntonGra/dlinear-reproduction}
+\end{center}
+\vspace{6pt}
+\input{body}
+\end{document}
