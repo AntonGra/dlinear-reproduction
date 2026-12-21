@@ -3,6 +3,12 @@
 tmp/
 downloads/
 data/
+!/extension/data/
+/extension/data/*
+!/extension/data/metrics.csv
+!/extension/data/epochs.csv
+!/extension/data/device_checks.csv
+/work/extension*/
 __pycache__/
 *.pyc
 .DS_Store
