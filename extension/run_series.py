@@ -189,4 +189,3 @@ if __name__ == "__main__":
     action.add_argument("--jobs", type=int, nargs="+", choices=range(1, len(JOBS) + 1))
     action.add_argument("--summary", action="store_true")
     run_series(parser.parse_args())
-

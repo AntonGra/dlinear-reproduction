@@ -26,13 +26,13 @@ ETTh1, многомерный прогноз (7 рядов), MSE и MAE на н�
 
 ## Проверка 4.1: drop_last в тестовом загрузчике
 
-Таблица: [results/checks.md](results/checks.md). При батче 32, как у авторов,
+Таблица: [results/drop_last.csv](results/drop_last.csv), скрипт `scripts/check_core.py`. При батче 32, как у авторов,
 `drop_last` меняет MSE не больше чем на 0.4% и порядок моделей не меняет. При батче 512
 выпадает до 19.5% окон и MSE всех моделей падает до 9.2%, порядок тот же.
 
 ## Проверка 4.2: ошибка по шагам горизонта
 
-Таблица: [results/checks.md](results/checks.md), график:
+Таблица: [results/steps.csv](results/steps.csv), график:
 [results/figures/per_step.png](results/figures/per_step.png). На первых шагах FEDformer
 ошибается в 2–3.4 раза сильнее DLinear, к концу горизонта догоняет его. У трансформеров
 ошибка скачком растёт на последнем шаге (FEDformer на 8–14%, Autoformer на 4–9%), у
