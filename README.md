@@ -6,21 +6,42 @@
 
 Команда: Горбенко Антон Русланович, Рыбалкин Максим Иванович.
 
-Планируем воспроизвести сравнение DLinear с трансформерами на ETT, проверить
-влияние `drop_last` и способа усреднения ошибки, а также длины входного окна.
+Воспроизводим строку ETTh1 из Table 2 статьи (DLinear, FEDformer, Autoformer,
+горизонты 96, 192, 336, 720, 3 сида), проверяем влияние `drop_last` в тестовом
+загрузчике и способа усреднения ошибки, а также длины входного окна.
 [Условия проекта](https://github.com/xufana/dl-knad-course/blob/main/project.md).
 
-Пока выполнен пробный запуск DLinear на ETTh1: вход 336 часов, прогноз 96 часов,
-7 переменных. Получены MSE **0.3841444** и MAE **0.4047131**. Сравнение с
-трансформерами ещё не проводилось.
+**Итог.** Числа статьи воспроизвелись в 23 из 24 ячеек (MSE и MAE, порог задан до
+запуска), гипотеза «DLinear точнее трансформеров» по нашему правилу не подтвердилась:
+Autoformer DLinear обгоняет на 3 горизонтах из 4, FEDformer ни на одном. При одинаковом
+окне истории вывод зависит от окна: при окне 96 точнее FEDformer, при окне 720 DLinear.
+Подробно в [отчёте](report/report.pdf).
 
-[Результаты](RESULTS.md) · [Журнал решений](DECISIONS.md) · [Лог обучения](runs/pilot-01/train.log)
+[Отчёт](report/report.pdf) · [Результаты](RESULTS.md) · [Журнал решений](DECISIONS.md) ·
+[Pre-registration](PREREGISTRATION.md)
+
+## Какая команда даёт какую таблицу отчёта
+
+Всё, кроме обучения, считается по файлам из репозитория за секунды, без GPU и ClearML.
+
+| Что в отчёте | Команда | Результат |
+|---|---|---|
+| Таблица ядра и проверка гипотезы | `python scripts/make_table.py --config configs/core.json` | `results/core_table.md`, `results/core_runs.csv` |
+| Проверка 4.1 (drop_last), 4.2 (ошибка по шагам), таблица выбора эпохи | `python scripts/checks.py` | `results/checks.md` |
+| Рис. 1 и 2 | `python scripts/make_figures.py` | `results/figures/` |
+| Расширение: таблица окон, приложение A | `python extension/summarize.py` | `extension/window_table.csv`, `extension/figures/` |
+| Сверка устройств, отладка MPS | описание и данные | `extension/checks.md`, `extension/data/device_checks.csv` |
+
+Для этих команд нужны Python 3 с numpy, pandas и matplotlib. Как заново обучить модели,
+написано ниже: ядро в разделе «Ядро воспроизведения», расширение в
+[extension/README.md](extension/README.md).
 
 ## Установка
 
-Проверено на macOS ARM64 с Python 3.9.6 и PyTorch 1.9.0.
+Установка ниже для пробного запуска: macOS ARM64, Python 3.9.6 и PyTorch 1.9.0.
 `requirements-macos-arm64.lock` содержит версии и хеши пакетов для этой платформы.
-Для Linux/Colab потребуется отдельное окружение; там запуск пока не проверялся.
+Ядро и расширение считались в Colab на пакетах из образа Colab, версии каждого
+прогона сохранены (`runs/core/*/environment.txt`, `extension/environments.csv`).
 
 Авторский код подключён в `upstream/` как submodule, commit
 `0c113668a3b88c4c4ee586b8c5ec3e539c4de5a6`. Исходники не менялись.
@@ -47,7 +68,7 @@ ETTh1 загружается из [репозитория ETT](https://github.co
 по фиксированному коммиту. Скрипт проверяет хеши из
 [records/data-source.json](records/data-source.json) и сохраняет лицензию данных.
 
-## Запуск
+## Пробный запуск
 
 ```sh
 .venv/bin/python -B scripts/run.py etth1-01
@@ -98,6 +119,45 @@ python scripts/make_table.py --config configs/core.json           # таблиц
 
 Время на T4 (из `summary.json`): DLinear в среднем 38 секунд на прогон, FEDformer
 14.5 минуты, Autoformer 10 минут, всё ядро из 36 прогонов около 5 часов.
+
+## Проверки 4.1 и 4.2
+
+Обучение не нужно: после каждого прогона ядра `launch.py` сохранил в `summary.json`
+MSE по всем окнам, MSE без последнего неполного батча для батчей 32, 128 и 512, MSE на
+каждом шаге горизонта и потери по эпохам.
+
+```sh
+python scripts/checks.py
+```
+
+Скрипт пишет в [results/checks.md](results/checks.md) три таблицы: изменение MSE от
+`drop_last` (4.1), MSE на первом шаге, на шагах T−10…T−1 и на последнем шаге (4.2) и
+сравнение test loss в эпохе, выбранной по валидации, с минимумом по эпохам у DLinear.
+Среднее по сидам считается до сравнения.
+
+## Расширение: одинаковое окно истории
+
+Все три модели с окном 96, 192, 336 и 720 на горизонтах 96 и 720, 3 сида: 54 новых
+обучения, ещё 18 точек взяты из ядра. Скрипты, данные, сверка устройств и команды для
+повторного обучения в [extension/](extension/README.md). Прогоны № 46–51 считались в
+Colab через [notebooks/extension_46_51_colab.ipynb](notebooks/extension_46_51_colab.ipynb).
+
+```sh
+python extension/summarize.py      # таблица и графики по приложенным данным, без обучения
+```
+
+## Графики и отчёт
+
+```sh
+python scripts/make_figures.py     # results/figures/per_step и windows, PDF и PNG
+```
+
+Отчёт: [report/report.pdf](report/report.pdf), исходник LaTeX в [report/](report/).
+Собирается командой `tectonic report.tex` в папке `report/`, рисунки берёт из
+`results/figures/`.
+
+Логи обучения всех 90 прогонов дополнительно лежат в ClearML, проект «D2 DLinear»,
+теги `core` (36 задач) и `extension` (54 задачи).
 
 ## Использование LLM
 

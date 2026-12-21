@@ -2,7 +2,7 @@
 .cache/
 tmp/
 downloads/
-data/
+/data/
 __pycache__/
 *.pyc
 .DS_Store
